@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "channel": "beta",
-  "release_notes": "Flight-test beta: one-click SimBrief route and briefing import; dedicated Pilot ID save; clearer map and flight-plan controls; chart session recovery and airport-only fallback; restored MSFS map-contact publisher, expanded aircraft scan and ground vehicle option; checklist synchronization diagnostics and separate update channels.",
-  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.2-beta/VectorPad-Setup-1.0.2B.exe"
+  "release_notes": "Ground-service map beta: identify GSX vehicle model types using live SimConnect titles, display vehicle-specific symbols and model information, hide known GSX non-vehicle helpers, and add ground vehicle visibility controls. Other baseline 1.0.2B flight-test fixes are retained. Apron Life live compatibility remains unverified.",
+  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.3-beta/VectorPad-Setup-1.0.3B.exe"
 }
