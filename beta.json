@@ -1,6 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "channel": "beta",
-  "release_notes": "No beta update is currently available."
+  "release_notes": "Flight-test beta: one-click SimBrief route and briefing import; dedicated Pilot ID save; clearer map and flight-plan controls; chart session recovery and airport-only fallback; restored MSFS map-contact publisher, expanded aircraft scan and ground vehicle option; checklist synchronization diagnostics and separate update channels.",
+  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.2-beta/VectorPad-Setup-1.0.2B.exe"
 }
