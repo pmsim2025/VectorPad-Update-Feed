@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.3",
+  "version": "1.0.4",
   "channel": "beta",
-  "release_notes": "Ground-service map beta: identify GSX vehicle model types using live SimConnect titles, display vehicle-specific symbols and model information, hide known GSX non-vehicle helpers, and add ground vehicle visibility controls. Other baseline 1.0.2B flight-test fixes are retained. Apron Life live compatibility remains unverified.",
-  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.3-beta/VectorPad-Setup-1.0.3B.exe"
+  "release_notes": "VectorPad 1.0.4B — approved beta testers only.",
+  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.4-beta/VectorPad-Beta-Setup.exe"
 }
