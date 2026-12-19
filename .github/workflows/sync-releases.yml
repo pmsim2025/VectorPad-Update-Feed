@@ -1,0 +1,175 @@
+name: Synchronize VectorPad update feeds
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vectorpad-feed-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'pmsim2025/VectorPad-Update-Feed' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Inspect latest installers and synchronize feeds
+        env:
+          RELEASE_READ_TOKEN: ${{ secrets.VECTORPAD_RELEASE_READ_TOKEN }}
+          FEED_TOKEN: ${{ github.token }}
+          AUTO_SYNC: ${{ vars.VECTORPAD_AUTO_SYNC }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.request
+
+          OWNER = "pmsim2025"
+          FEED = f"{OWNER}/VectorPad-Update-Feed"
+          BRANCH = "main"
+          ENABLED = os.environ.get("AUTO_SYNC", "").lower() == "true"
+          READ_TOKEN = os.environ.get("RELEASE_READ_TOKEN", "")
+          FEED_TOKEN = os.environ.get("FEED_TOKEN", "")
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          opener = urllib.request.build_opener(NoRedirect())
+
+          def request(path, token, payload=None, missing_ok=False):
+              headers = {
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": "Bearer " + token,
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "VectorPad-Feed-Sync"
+              }
+              data = None
+              if payload is not None:
+                  headers["Content-Type"] = "application/json"
+                  data = json.dumps(payload).encode()
+              req = urllib.request.Request(
+                  "https://api.github.com" + path, data=data, headers=headers,
+                  method="PUT" if data is not None else "GET"
+              )
+              try:
+                  with opener.open(req, timeout=20) as response:
+                      return json.load(response)
+              except urllib.error.HTTPError as error:
+                  if missing_ok and error.code == 404:
+                      return None
+                  # Never include body, headers, private release notes or tokens in public logs.
+                  raise RuntimeError(f"GitHub API returned HTTP {error.code}") from None
+              except urllib.error.URLError:
+                  raise RuntimeError("GitHub API connection failed") from None
+
+          def version_tuple(v):
+              if not isinstance(v, str) or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", v):
+                  raise ValueError("Invalid version format")
+              parts = tuple(map(int, v.split(".")))
+              if any(part > 2147483647 for part in parts):
+                  raise ValueError("Version component too large")
+              return parts
+
+          def candidate(release, channel, repo, asset_name, current):
+              if not release or release.get("draft") or release.get("prerelease"):
+                  return None
+              suffix = "-beta" if channel == "beta" else ""
+              tag = release.get("tag_name", "")
+              match = re.fullmatch(r"v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))" + suffix, tag)
+              if not match:
+                  return None  # Legacy RC tags and malformed tags are not announced.
+              version = match[1]
+              numeric = version_tuple(version)
+              if current is not None and numeric < version_tuple(current["version"]):
+                  return None  # Never turn an older release into an update.
+              assets = [a for a in release.get("assets", []) if a.get("name") == asset_name]
+              url = f"https://github.com/{repo}/releases/download/{tag}/{asset_name}"
+              if len(assets) != 1 or assets[0].get("state") != "uploaded" or not isinstance(assets[0].get("size"), int) or assets[0]["size"] <= 0 or assets[0].get("browser_download_url") != url:
+                  return None
+              # Keep already-published notes for the same version. Private beta notes
+              # are never copied into the public update feed. Future stable notes
+              # use the published release description (up to the Bridge's limit).
+              if current is not None and current.get("version") == version and isinstance(current.get("release_notes"), str):
+                  notes = current["release_notes"][:4000]
+              elif channel == "beta":
+                  notes = f"VectorPad {version}B — approved beta testers only."
+              else:
+                  body = release.get("body")
+                  notes = (body.strip() if isinstance(body, str) else "")[:4000] or f"VectorPad {version} is available."
+              item = {"schema": 1, "version": version, "channel": channel, "release_notes": notes, "pmsim_url": url}
+              return item
+
+          def synchronize(channel, repo, asset, filename):
+              # Check repository access explicitly: a missing latest release is safe
+              # to skip, but missing permission to a private repository is an error.
+              meta = request(f"/repos/{repo}", READ_TOKEN)
+              if channel == "beta" and not meta.get("private"):
+                  raise ValueError("Beta repository is not private; refusing to synchronize")
+              if channel == "stable" and meta.get("private"):
+                  print("stable: stable repository still private; feed unchanged")
+                  return
+              release = request(f"/repos/{repo}/releases/latest", READ_TOKEN, missing_ok=True)
+              if release is None:
+                  print(f"{channel}: no published latest release; feed unchanged")
+                  return
+              path = f"/repos/{FEED}/contents/{filename}"
+              existing = request(path + "?ref=" + BRANCH, FEED_TOKEN)
+              if existing.get("encoding") != "base64":
+                  raise ValueError("Unexpected feed encoding")
+              current = json.loads(base64.b64decode(existing["content"], validate=False))
+              if current.get("schema") != 1 or current.get("channel", channel) != channel:
+                  raise ValueError("Unexpected existing feed schema or channel")
+              version_tuple(current.get("version"))
+              next_feed = candidate(release, channel, repo, asset, current)
+              if next_feed is None:
+                  print(f"{channel}: latest release is not eligible (tag, asset or version); feed unchanged")
+                  return
+              # A legacy stable feed can omit 'channel'; if otherwise identical,
+              # avoid an unnecessary commit. Preserve any additional fields when
+              # no update is necessary.
+              if all(current.get(k, channel if k == "channel" else None) == v for k, v in next_feed.items()):
+                  print(f"{channel}: already synchronized")
+                  return
+              if not ENABLED:
+                  print(f"{channel}: preview — would announce {next_feed['version']}; feed unchanged")
+                  return
+              encoded = base64.b64encode((json.dumps(next_feed, indent=2, ensure_ascii=False) + "\n").encode()).decode()
+              request(path, FEED_TOKEN, {
+                  "message": f"Synchronize VectorPad {channel} {next_feed['version']}",
+                  "branch": BRANCH,
+                  "sha": existing["sha"],
+                  "content": encoded
+              })
+              print(f"{channel}: synchronized {next_feed['version']}")
+
+          def main():
+              if not READ_TOKEN or not FEED_TOKEN:
+                  raise SystemExit("Configure the repository read-only secret before running.")
+              print("Publication enabled" if ENABLED else "Preview mode; no feed changes will be made")
+              failed = False
+              for args in (
+                  ("stable", f"{OWNER}/VectorPad-Releases", "VectorPad-Setup.exe", "latest.json"),
+                  ("beta", f"{OWNER}/VectorPad-Beta", "VectorPad-Beta-Setup.exe", "beta.json"),
+              ):
+                  try:
+                      synchronize(*args)
+                  except (RuntimeError, ValueError, KeyError, TypeError) as error:
+                      # Do not echo untrusted server response values.
+                      print(f"{args[0]}: synchronization failed ({type(error).__name__}); check repo access, feed format, and Actions permissions")
+                      failed = True
+              if failed:
+                  raise SystemExit(1)
+
+          if __name__ == "__main__":
+              main()
+          PY
