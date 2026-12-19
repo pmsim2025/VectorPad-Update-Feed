@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.7",
+  "version": "1.0.7.1",
   "channel": "beta",
-  "release_notes": "• Checks Microsoft Flight Planner before opening the Bridge and automatically opens the dedicated Edge session when sign-in or recovery is needed.\n• Optional Continue without charts and startup sign-in preference retained.\n• Automatically retries both MSFS telemetry and EFB connections, including when VectorPad starts first or the simulator restarts.\n• Existing simulator-command choice is preserved during reconnects.",
-  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.7-beta/VectorPad-Beta-Setup.exe"
+  "release_notes": "• Restores the previously working Microsoft Flight Planner chart-sharing code for iPad and other tablet devices. The restored chart worker was successfully tested on the iPad.\n• Prevents overlapping VectorPad radio-altitude callouts for the King Air family when automatic default aircraft settings are used. User-linked presets remain in control.\n• Supports four-part bug-fix versions such as 1.0.7.1B without changing the existing release channels or website destinations.",
+  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.7.1-beta/VectorPad-Beta-Setup.exe"
 }
