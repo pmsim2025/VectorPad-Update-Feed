@@ -73,7 +73,7 @@ jobs:
                   raise RuntimeError("GitHub API connection failed") from None
 
           def version_tuple(v):
-              if not isinstance(v, str) or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", v):
+              if not isinstance(v, str) or not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:\.[1-9][0-9]*)?", v):
                   raise ValueError("Invalid version format")
               parts = tuple(map(int, v.split(".")))
               if any(part > 2147483647 for part in parts):
@@ -100,7 +100,7 @@ jobs:
                   return None
               suffix = "-beta" if channel == "beta" else ""
               tag = release.get("tag_name", "")
-              match = re.fullmatch(r"v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))" + suffix, tag)
+              match = re.fullmatch(r"v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:\.[1-9][0-9]*)?)" + suffix, tag)
               if not match:
                   return None  # Legacy RC tags and malformed tags are not announced.
               version = match[1]
