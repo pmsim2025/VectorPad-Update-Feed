@@ -80,6 +80,21 @@ jobs:
                   raise ValueError("Version component too large")
               return parts
 
+          def public_beta_notes(body):
+              # Only an explicitly approved excerpt can be published to the public feed.
+              # Keep both marker lines unique and exact; malformed blocks publish nothing.
+              if not isinstance(body, str):
+                  return ""
+              lines = body.splitlines()
+              start = "<!-- vectorpad-public-notes -->"
+              end = "<!-- /vectorpad-public-notes -->"
+              if lines.count(start) != 1 or lines.count(end) != 1:
+                  return ""
+              first, last = lines.index(start), lines.index(end)
+              if first >= last:
+                  return ""
+              return "\n".join(lines[first+1:last]).strip()[:1500]
+
           def candidate(release, channel, repo, asset_name, current):
               if not release or release.get("draft") or release.get("prerelease"):
                   return None
@@ -96,15 +111,13 @@ jobs:
               url = f"https://github.com/{repo}/releases/download/{tag}/{asset_name}"
               if len(assets) != 1 or assets[0].get("state") != "uploaded" or not isinstance(assets[0].get("size"), int) or assets[0]["size"] <= 0 or assets[0].get("browser_download_url") != url:
                   return None
-              # Keep already-published notes for the same version. Private beta notes
-              # are never copied into the public update feed. Future stable notes
-              # use the published release description (up to the Bridge's limit).
-              if current is not None and current.get("version") == version and isinstance(current.get("release_notes"), str):
-                  notes = current["release_notes"][:4000]
-              elif channel == "beta":
-                  notes = f"VectorPad {version}B — approved beta testers only."
+              # Stable release descriptions are already public. Private beta descriptions
+              # never leave the private repository except for an explicit public excerpt.
+              # Allow a deliberately corrected excerpt on the same release version.
+              body = release.get("body")
+              if channel == "beta":
+                  notes = public_beta_notes(body) or f"VectorPad {version}B — approved beta testers only."
               else:
-                  body = release.get("body")
                   notes = (body.strip() if isinstance(body, str) else "")[:4000] or f"VectorPad {version} is available."
               item = {"schema": 1, "version": version, "channel": channel, "release_notes": notes, "pmsim_url": url}
               return item
