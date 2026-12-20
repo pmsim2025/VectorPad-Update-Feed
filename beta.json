@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.7.2",
+  "version": "1.0.7.3",
   "channel": "beta",
-  "release_notes": "• Corrects false “Too low gear” warnings on the King Air C90 by using the individual landing gear positions.\n• Restores flight following when entering the moving map after temporary inspection, while respecting a deliberate tracking-off choice.\n• Shows fixed-wing callouts and approach settings as unavailable in helicopters without modifying saved airplane presets.\n• Update links now open the new pmsim website, with a disabled Flightsim.to option reserved for later.\n• Help provides private contact through the pmsim website, including copy-and-share diagnostic reports and suggestions.",
-  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.7.2-beta/VectorPad-Beta-Setup.exe"
+  "release_notes": "- Restores applicable helicopter runway-awareness, radio-altitude and GPWS announcements; retractable-gear and flap warnings require matching equipment telemetry.\n- Automatically scans accessible aircraft sound definitions and suppresses explicitly identified overlapping native announcements in the automatic Default preset. Aircraft with inaccessible or custom audio logic may still need an override.\n- iPad charts now use the existing browser context rather than detached popups; home-screen apps can open the generated route in the regular browser. Microsoft controls account session persistence.\n- Keeps the existing chart-sharing worker and previously released gear, map, update and connection fixes. Simplifies Help to the verified website contact form.",
+  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.7.3-beta/VectorPad-Beta-Setup.exe"
 }
