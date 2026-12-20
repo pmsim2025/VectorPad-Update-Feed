@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.8.1",
+  "version": "1.0.9",
   "channel": "beta",
-  "release_notes": "- Repairs a Bridge approval-button issue where automatic refreshes could silently ignore an approval click. The selected device request is now processed after any in-progress refresh, checked again before approval, and given explicit success or failure feedback. A PC approval-page shortcut remains available as an optional fallback; normal approval is intended to work directly inside the Bridge.\n- Retains existing approved devices, device security checks, tablet keep-awake compatibility mode, chart system, and other 1.0.8B functionality.",
-  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.8.1-beta/VectorPad-Beta-Setup.exe"
+  "release_notes": "- Import Avionics Route now automatically reads aircraft avionics first and falls back to the latest valid MSFS EFB flight plan if the aircraft does not return a route. No source-selection dialog is needed. VectorPad identifies the source and retains the existing plan if neither source is usable. Older or third-party aircraft may still not provide direct cockpit route readback.\n- Improves the timing of radio-altitude callouts by processing radio-height samples more frequently, submitting playback before logging, and removing unnecessary near-silent lead-in from altitude recordings. Callout thresholds remain unchanged.\n- Automatically restores moving-map aircraft following after reconnecting to the simulator or detecting a new airport relocation, beginning a fresh trail at the new location.\n- Includes the previous Bridge approval repair and retains approved devices, existing chart functionality, preferences, and update channels.",
+  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.9-beta/VectorPad-Beta-Setup.exe"
 }
