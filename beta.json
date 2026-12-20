@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.7.1",
+  "version": "1.0.7.2",
   "channel": "beta",
-  "release_notes": "• Restores the previously working Microsoft Flight Planner chart-sharing code for iPad and other tablet devices. The restored chart worker was successfully tested on the iPad.\n• Prevents overlapping VectorPad radio-altitude callouts for the King Air family when automatic default aircraft settings are used. User-linked presets remain in control.\n• Supports four-part bug-fix versions such as 1.0.7.1B without changing the existing release channels or website destinations.",
-  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.7.1-beta/VectorPad-Beta-Setup.exe"
+  "release_notes": "• Corrects false “Too low gear” warnings on the King Air C90 by using the individual landing gear positions.\n• Restores flight following when entering the moving map after temporary inspection, while respecting a deliberate tracking-off choice.\n• Shows fixed-wing callouts and approach settings as unavailable in helicopters without modifying saved airplane presets.\n• Update links now open the new pmsim website, with a disabled Flightsim.to option reserved for later.\n• Help provides private contact through the pmsim website, including copy-and-share diagnostic reports and suggestions.",
+  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.7.2-beta/VectorPad-Beta-Setup.exe"
 }
