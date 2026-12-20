@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.8",
+  "version": "1.0.8.1",
   "channel": "beta",
-  "release_notes": "- Adds a Keep this device awake checkbox on the Overview page, remembered per device. Uses native screen wake lock where supported and revised, visible compatibility playback on local HTTP. Compatibility on iPad and other devices is still being tested; the playback indicator is not proof of an operating-system wake lock.\n- Addresses a reported repeated device approval-code loop. Approval and pending-request checks are synchronized, and if the approved session cannot be retained, VectorPad stops issuing replacement codes and shows a recovery message. Existing approved devices are retained; the fix awaits confirmation on the affected user's device.\n- Displays the current simulator aircraft at the top of the Overview page and updates when you change aircraft.\n- Adds automatic route readback after sending a flight plan to the MSFS EFB and avionics. VectorPad reports whether avionics confirmed the route rather than assuming the cockpit GPS accepted it. Some legacy GPS units do not support MSFS 2024 route synchronization; this release does not add universal GPS compatibility.\n- Retains the existing Microsoft Flight Planner chart system, update channels, and saved preferences.",
-  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.8-beta/VectorPad-Beta-Setup.exe"
+  "release_notes": "- Repairs a Bridge approval-button issue where automatic refreshes could silently ignore an approval click. The selected device request is now processed after any in-progress refresh, checked again before approval, and given explicit success or failure feedback. A PC approval-page shortcut remains available as an optional fallback; normal approval is intended to work directly inside the Bridge.\n- Retains existing approved devices, device security checks, tablet keep-awake compatibility mode, chart system, and other 1.0.8B functionality.",
+  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.8.1-beta/VectorPad-Beta-Setup.exe"
 }
