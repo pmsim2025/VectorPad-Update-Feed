@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "1.0.7.3",
+  "version": "1.0.7.4",
   "channel": "beta",
-  "release_notes": "- Restores applicable helicopter runway-awareness, radio-altitude and GPWS announcements; retractable-gear and flap warnings require matching equipment telemetry.\n- Automatically scans accessible aircraft sound definitions and suppresses explicitly identified overlapping native announcements in the automatic Default preset. Aircraft with inaccessible or custom audio logic may still need an override.\n- iPad charts now use the existing browser context rather than detached popups; home-screen apps can open the generated route in the regular browser. Microsoft controls account session persistence.\n- Keeps the existing chart-sharing worker and previously released gear, map, update and connection fixes. Simplifies Help to the verified website contact form.",
-  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.7.3-beta/VectorPad-Beta-Setup.exe"
+  "release_notes": "- Tablet charts use the saved VectorPad flight plan, even in aircraft without a native EFB or FMC. If no complete VectorPad plan is available, the active simulator flight plan is used instead.\n- Restores the separate Microsoft Flight Planner chart tab and automatic departure/arrival-only fallback for GPS or unsupported waypoints. The original flight plan and simulator route remain unchanged.\n- Adds an improved first-entry chart sign-in reminder on tablets. A completed preflight is remembered for 12 hours; when due, VectorPad attempts to open Microsoft Flight Planner automatically, with a manual fallback if the browser blocks it.\n- Fixes the startup Continue to VectorPad forbidden error and simplifies the sign-in screen to a single Continue button after the planner opens.\n- Microsoft controls account sign-in separately on each device; the reminder does not guarantee that an existing Microsoft session is still signed in. Existing simulator connections, presets, settings and update channels are retained.",
+  "pmsim_url": "https://github.com/pmsim2025/VectorPad-Beta/releases/download/v1.0.7.4-beta/VectorPad-Beta-Setup.exe"
 }
